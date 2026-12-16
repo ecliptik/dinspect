@@ -22,14 +22,21 @@ configurations.
   real mode, or a labeled loop-throughput estimate on earlier CPUs and
   under a V86 memory manager such as EMM386 (RDTSC under one has hung
   real hardware)
-- **Memory**: base (conventional) and extended memory
-- **Disks**: floppy drive count, and free/total space for every
-  hard-disk-class drive letter from C: onward
+- **Cache**: L1/L2 from CPUID cache leaves where the CPU has them; on a
+  CPUID 486 (no cache leaf) the L1 size its model fixes (8 KB, or 16 KB
+  for a DX4). Motherboard L2 stays UNKNOWN there.
+- **Memory**: base (conventional) and extended memory, XMS free and
+  largest block (with the driver's XMS version), and EMS free/total
+  pages (`none` when no EMS manager or EMM386 runs with NOEMS)
+- **Disks**: floppy drive count, and used/total space (with the percent
+  free) for every hard-disk-class drive letter from C: onward
 - **Video**: adapter OEM string, VBE version, and video memory via
-  VESA BIOS Extensions; chipset make/model via a PCI configuration-space
-  scan, independent of whatever answers the VBE OEM string
+  VESA BIOS Extensions; chipset make/model and bus (PCI) via a PCI
+  configuration-space scan, independent of whatever answers the VBE OEM
+  string (a software VBE such as UniVBE answers with its own name)
 - **Sound**: `BLASTER` environment variable, AdLib/OPL2/3 detection,
-  Sound Blaster DSP version, MPU-401 presence
+  Sound Blaster DSP version (Creative numbering: 2.01, 4.05), MPU-401
+  presence
 - **PicoGUS**: presence and current emulation mode (GUS/SB/AdLib/MPU/
   etc.) for this RP2040-based ISA sound card, if installed
 - **Network**: packet driver presence (by interrupt vector), and IP/

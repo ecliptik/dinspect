@@ -21,6 +21,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "sound.h"
+#include "decode.h"
 
 #define SOUND_POLL_MAX 60000UL
 
@@ -267,8 +268,7 @@ void get_sb_dsp_version(char *buf, size_t buflen)
         goto timeout;
     minor = sb_read_data(base);
 
-    sprintf(buf, "DSP v%u.%u", (unsigned)major, (unsigned)minor);
-    buf[buflen - 1] = '\0';
+    format_dsp_version(buf, buflen, (unsigned)major, (unsigned)minor);
     return;
 
 not_set:

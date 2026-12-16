@@ -167,6 +167,8 @@ int main(int argc, char *argv[])
     ADD_FIELD("L2 Cache", get_cpu_l2_cache(fields[count].value, sizeof(fields[count].value)));
     ADD_FIELD("Base Memory", get_base_memory(fields[count].value, sizeof(fields[count].value)));
     ADD_FIELD("Ext. Memory", get_extended_memory(fields[count].value, sizeof(fields[count].value)));
+    ADD_FIELD("XMS Memory", get_xms_memory(fields[count].value, sizeof(fields[count].value)));
+    ADD_FIELD("EMS Memory", get_ems_memory(fields[count].value, sizeof(fields[count].value)));
     ADD_FIELD("Video", get_video_info(fields[count].value, sizeof(fields[count].value)));
     ADD_FIELD("Video Chipset", get_video_chipset(fields[count].value, sizeof(fields[count].value)));
     ADD_FIELD("Video Memory", get_video_memory(fields[count].value, sizeof(fields[count].value)));

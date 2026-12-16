@@ -9,6 +9,7 @@
 # Usage:
 #   make            # build dinspect.exe
 #   make clean
+#   make test       # host-side tests of src/decode.c (needs a host cc)
 
 REPO_ROOT    := $(abspath .)
 ORIG_PATH    := $(PATH)
@@ -48,7 +49,7 @@ OBJS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SRC_BASE)) \
 
 EXE := dinspect.exe
 
-.PHONY: all clean
+.PHONY: all clean test
 
 all: $(EXE)
 
@@ -63,6 +64,14 @@ $(EXE): $(OBJS)
 
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
+
+# Host build of the pure helpers only; uses the host compiler, not wcl,
+# and the original PATH so a vendored Watcom never shadows it.
+HOST_CC ?= cc
+
+test: | $(BUILD_DIR)
+	PATH="$(ORIG_PATH)" $(HOST_CC) -std=c89 -Wall -Wextra -o $(BUILD_DIR)/test_decode tests/test_decode.c src/decode.c
+	$(BUILD_DIR)/test_decode
 
 clean:
 	rm -f $(EXE)

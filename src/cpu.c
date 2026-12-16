@@ -45,6 +45,7 @@
 #include <string.h>
 #include "cpu.h"
 #include "cpu386.h"
+#include "decode.h"
 #include "sysinfo.h"
 
 typedef struct {
@@ -693,6 +694,21 @@ static void ensure_probed(void)
                     detect_cache_intel(); /* leaf 2 only exists from the
                                            * Pentium Pro on -- see the
                                            * detect_cache_intel() comment */
+                else {
+                    /* No cache leaf at all (every CPUID 486): the L1
+                     * size is still a fixed fact of the model, so take
+                     * it from the model rather than leave it UNKNOWN.
+                     * L2 sits on the motherboard and stays UNKNOWN.
+                     * Seen as "L1 Cache: UNKNOWN" on the vcctrl rig's
+                     * 486DX2-66, 2026-12-16.
+                     */
+                    unsigned long l1 = l1_cache_kb_by_model(
+                        g_probe.vendor, g_probe.family, g_probe.model);
+                    if (l1 != 0UL) {
+                        g_probe.l1_kb = l1;
+                        g_probe.l1_known = 1;
+                    }
+                }
             }
         }
     }
