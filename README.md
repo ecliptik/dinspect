@@ -23,8 +23,10 @@ configurations.
   under a V86 memory manager such as EMM386 (RDTSC under one has hung
   real hardware)
 - **Cache**: L1/L2 from CPUID cache leaves where the CPU has them; on a
-  CPUID 486 (no cache leaf) the L1 size its model fixes (8 KB, or 16 KB
-  for a DX4). Motherboard L2 stays UNKNOWN there.
+  CPUID 486 or a P5-core Pentium (no cache leaf) the L1 size its model
+  fixes (8 KB, 16 KB for a DX4, 16 KB code + data for a Pentium, 32 KB
+  for a Pentium OverDrive or Pentium MMX). Motherboard L2 stays UNKNOWN
+  there.
 - **Memory**: base (conventional) and extended memory, XMS free and
   largest block (with the driver's XMS version), and EMS free/total
   pages (`none` when no EMS manager or EMM386 runs with NOEMS)

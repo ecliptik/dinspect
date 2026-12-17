@@ -695,7 +695,8 @@ static void ensure_probed(void)
                                            * Pentium Pro on -- see the
                                            * detect_cache_intel() comment */
                 else {
-                    /* No cache leaf at all (every CPUID 486): the L1
+                    /* No cache leaf at all (every CPUID 486, and the
+                     * P5-core Pentiums including the OverDrive): the L1
                      * size is still a fixed fact of the model, so take
                      * it from the model rather than leave it UNKNOWN.
                      * L2 sits on the motherboard and stays UNKNOWN.

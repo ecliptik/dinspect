@@ -131,6 +131,22 @@ unsigned long l1_cache_kb_by_model(const char *vendor,
 {
     if (vendor == NULL || strncmp(vendor, "GenuineIntel", 12) != 0)
         return 0UL;
+    if (family == 5) {
+        /* P5-core parts report max CPUID leaf 1, so they have no cache
+         * leaf either. The size is the code + data total, as CPUID leaf
+         * 2 would sum it on later parts.
+         */
+        switch (model) {
+            case 1: case 2: case 7: /* Pentium (P5, P54C): 8 + 8 KB */
+                return 16UL;
+            case 3:                 /* Pentium OverDrive for 486 (P24T):
+                                     * 16 + 16 KB */
+            case 4: case 8:         /* Pentium MMX: 16 + 16 KB */
+                return 32UL;
+            default:                /* other OverDrives: not known here */
+                return 0UL;
+        }
+    }
     if (family != 4)
         return 0UL;
 

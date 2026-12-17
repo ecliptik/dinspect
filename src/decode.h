@@ -35,8 +35,11 @@ void format_pci_video_chipset(char *buf, size_t buflen,
 
 /* On-chip (L1) cache size in KB implied by a CPUID vendor/family/model
  * for parts that have no cache-descriptor leaf at all (every 486),
- * or 0 if this table does not know the part. Intel family 4 only:
- * 486DX/SX/DX2/SX2/SL carry 8 KB, the DX4 16 KB (Intel's own datasheets).
+ * or 0 if this table does not know the part. Intel only, from Intel's
+ * own datasheets: 486DX/SX/DX2/SX2/SL carry 8 KB, the DX4 16 KB; on
+ * family 5 (max leaf 1, no cache leaf) the code + data total: 16 KB for
+ * the Pentium, 32 KB for the Pentium OverDrive for 486 (P24T) and the
+ * Pentium MMX.
  */
 unsigned long l1_cache_kb_by_model(const char *vendor,
                                    unsigned family, unsigned model);

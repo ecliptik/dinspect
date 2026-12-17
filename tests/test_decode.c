@@ -58,7 +58,12 @@ int main(void)
     expect_ul("Intel 486DX4", l1_cache_kb_by_model("GenuineIntel", 4, 8), 16);
     expect_ul("Intel 486DX4 WB", l1_cache_kb_by_model("GenuineIntel", 4, 9), 16);
     expect_ul("Intel unknown 486 model", l1_cache_kb_by_model("GenuineIntel", 4, 6), 0);
-    expect_ul("Pentium OverDrive left alone", l1_cache_kb_by_model("GenuineIntel", 5, 3), 0);
+    expect_ul("Pentium OverDrive P24T", l1_cache_kb_by_model("GenuineIntel", 5, 3), 32);
+    expect_ul("Pentium P54C", l1_cache_kb_by_model("GenuineIntel", 5, 2), 16);
+    expect_ul("Pentium P5", l1_cache_kb_by_model("GenuineIntel", 5, 1), 16);
+    expect_ul("Pentium MMX", l1_cache_kb_by_model("GenuineIntel", 5, 4), 32);
+    expect_ul("Pentium OverDrive for DX4 left alone", l1_cache_kb_by_model("GenuineIntel", 5, 5), 0);
+    expect_ul("Pentium Pro left to leaf 2", l1_cache_kb_by_model("GenuineIntel", 6, 1), 0);
     expect_ul("AMD left alone", l1_cache_kb_by_model("AuthenticAMD", 4, 3), 0);
     expect_ul("NULL vendor", l1_cache_kb_by_model(NULL, 4, 3), 0);
 
