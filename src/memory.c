@@ -7,6 +7,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <i86.h>
 #include "bios.h"
 #include "memory.h"
 #include "decode.h"
@@ -29,11 +30,60 @@ void get_base_memory(char *buf, size_t buflen)
     buf[buflen - 1] = '\0';
 }
 
-void get_extended_memory(char *buf, size_t buflen)
+/* One reading of extended memory in KB: INT 15h AX=E801h, or CMOS
+ * 17h/18h on a BIOS without it.
+ */
+static unsigned long read_extended_kb(void)
 {
     unsigned char err;
     unsigned cx_val, dx_val;
-    unsigned long total_kb;
+
+    err = 0;
+    cx_val = 0;
+    dx_val = 0;
+
+    _asm {
+        clc
+        mov ax, 0E801h
+        int 15h
+        jnc ext_have_e801
+        mov err, 1
+    ext_have_e801:
+        mov cx_val, cx
+        mov dx_val, dx
+    }
+
+    if (err != 0) {
+        return (unsigned long)cmos_read(0x17) +
+               256UL * (unsigned long)cmos_read(0x18);
+    }
+    return (unsigned long)cx_val + 64UL * (unsigned long)dx_val;
+}
+
+/* Wait for the next BIOS timer tick (about 55 ms). */
+static void wait_tick(void)
+{
+    volatile unsigned __far *ticks = (volatile unsigned __far *)MK_FP(0x40, 0x6C);
+    unsigned start = *ticks;
+
+    while (*ticks == start) {
+    }
+}
+
+#define EXT_TRIES 20
+
+/* The BIOS may work E801 out from CMOS on every call (PhoenixBIOS 4.04
+ * does), and a clock chip can go silent for a moment and read all ones.
+ * On the Gateway that turned 48128 KB into 65472 KB, once, with nothing
+ * to show the number was wrong. So: a reading counts only if the chip
+ * answers on both sides of it (the seconds register is never FFh on a
+ * working chip), and two readings in a row have to agree.
+ */
+void get_extended_memory(char *buf, size_t buflen)
+{
+    unsigned char err;
+    unsigned long kb, prev_kb;
+    int i, have_prev;
 
     err = 0;
 
@@ -41,7 +91,7 @@ void get_extended_memory(char *buf, size_t buflen)
         mov ah, 88h
         int 15h
         jnc ext_have_88
-        mov err, ah
+        mov err, 1
     ext_have_88:
     }
 
@@ -54,29 +104,26 @@ void get_extended_memory(char *buf, size_t buflen)
         return;
     }
 
-    err = 0;
-    cx_val = 0;
-    dx_val = 0;
+    have_prev = 0;
+    prev_kb = 0;
+    for (i = 0; i < EXT_TRIES; i++) {
+        int answers = (cmos_read(0x00) != 0xFF);
 
-    _asm {
-        clc
-        mov ax, 0E801h
-        int 15h
-        jnc ext_have_e801
-        mov err, ah
-    ext_have_e801:
-        mov cx_val, cx
-        mov dx_val, dx
+        kb = read_extended_kb();
+        if (cmos_read(0x00) == 0xFF) {
+            answers = 0;
+        }
+        if (answers && have_prev && kb == prev_kb) {
+            sprintf(buf, "%lu KB", kb);
+            buf[buflen - 1] = '\0';
+            return;
+        }
+        have_prev = answers;
+        prev_kb = kb;
+        wait_tick();
     }
 
-    if (err != 0) {
-        total_kb = (unsigned long)cmos_read(0x17) +
-                   256UL * (unsigned long)cmos_read(0x18);
-    } else {
-        total_kb = (unsigned long)cx_val + 64UL * (unsigned long)dx_val;
-    }
-
-    sprintf(buf, "%lu KB", total_kb);
+    strncpy(buf, "UNKNOWN (CMOS not answering)", buflen - 1);
     buf[buflen - 1] = '\0';
 }
 
